@@ -55,7 +55,7 @@ struct OverlayRoot: View {
                 // views an `if` inserts run a transition, never their children
                 BottomChrome(controller: controller, chromeTop: $chromeTop)
                     .transition(chromeEntrance)
-            } else if controller.options.showsLauncher && controller.isLauncherRevealed {
+            } else if controller.showsLauncher && controller.isLauncherRevealed {
                 LauncherButton(controller: controller)
                     .transition(launcherTransition)
             }
@@ -71,6 +71,7 @@ struct OverlayRoot: View {
         .ignoresSafeArea()
         .animation(Self.modeAnimation, value: controller.isActive)
         .animation(Self.modeAnimation, value: controller.isLauncherRevealed)
+        .animation(Self.modeAnimation, value: controller.showsLauncher)
         .animation(.snappy(duration: 0.2), value: controller.toast)
     }
 

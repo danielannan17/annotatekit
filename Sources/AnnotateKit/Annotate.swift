@@ -93,6 +93,23 @@ public enum Annotate {
         #endif
     }
 
+    /// The floating Annotate button. Set it at any time after `install` to show or hide the button;
+    /// it starts from `AnnotateOptions.showsLauncher`. Always false in Release.
+    public static var showsLauncher: Bool {
+        get {
+            #if DEBUG && canImport(UIKit)
+            OverlayInstaller.shared.controller.showsLauncher
+            #else
+            false
+            #endif
+        }
+        set {
+            #if DEBUG && canImport(UIKit)
+            OverlayInstaller.shared.setShowsLauncher(newValue)
+            #endif
+        }
+    }
+
     public static func toggle() {
         isActive ? stop() : start()
     }

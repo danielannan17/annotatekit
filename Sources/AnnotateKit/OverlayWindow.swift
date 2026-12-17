@@ -58,6 +58,13 @@ final class OverlayInstaller {
         attachIfPossible()
     }
 
+    /// Called by `Annotate.showsLauncher`: showing the pill may need the window that a hidden
+    /// launcher never made.
+    func setShowsLauncher(_ shows: Bool) {
+        controller.setShowsLauncher(shows)
+        if shows { attachIfPossible() }
+    }
+
     /// Called by `Annotate.start()`: a hidden launcher means the window may not exist yet.
     func ensureAttached() {
         attachIfPossible(force: true)
@@ -66,7 +73,7 @@ final class OverlayInstaller {
     private func attachIfPossible(force: Bool = false) {
         guard window == nil else { return }
         let startsActive = ProcessInfo.processInfo.environment[controller.options.launchEnvironmentKey] == "1"
-        guard force || startsActive || controller.isActive || controller.options.showsLauncher else { return }
+        guard force || startsActive || controller.isActive || controller.showsLauncher else { return }
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) else { return }
 

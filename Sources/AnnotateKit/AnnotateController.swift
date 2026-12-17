@@ -149,6 +149,9 @@ final class AnnotateController {
     // MARK: Configuration
 
     @ObservationIgnored private(set) var options = AnnotateOptions()
+    /// Whether the idle launcher pill shows. Starts from `options.showsLauncher`; `setShowsLauncher`
+    /// changes it at runtime.
+    private(set) var showsLauncher = true
     @ObservationIgnored private var callerFile = ""
     @ObservationIgnored weak var window: OverlayWindow?
     @ObservationIgnored private var cachedProjectRoot: URL??
@@ -310,6 +313,7 @@ final class AnnotateController {
 
     func configure(options: AnnotateOptions, callerFile: String) {
         self.options = options
+        self.showsLauncher = options.showsLauncher
         self.callerFile = callerFile
         observeLifecycle()
         startPresence()
@@ -1141,7 +1145,7 @@ final class AnnotateController {
 
     /// Touch target the overlay window accepts while annotate mode is off.
     var launcherHitFrame: CGRect {
-        guard options.showsLauncher, isLauncherRevealed else { return .zero }
+        guard showsLauncher, isLauncherRevealed else { return .zero }
         return launcherFrame.insetBy(dx: -Self.launcherHitSlop, dy: -Self.launcherHitSlop)
     }
 
@@ -1158,7 +1162,7 @@ final class AnnotateController {
     /// it there). Only while idle with no keyboard up: the keyboard wins, and nothing moves while
     /// annotating.
     func refreshLauncherPlacement() {
-        guard options.showsLauncher, !isActive, !isKeyboardUp,
+        guard showsLauncher, !isActive, !isKeyboardUp,
               let window, bounds.width > 0, UIApplication.shared.applicationState == .active else { return }
         let layout = launcherLayout
         let obstacles = LauncherObstacles.scan(band: layout.band, overlay: window)
@@ -1191,7 +1195,7 @@ final class AnnotateController {
     /// `stop` and becoming active resume it, and `refreshLauncherPlacement` still skips a tick with
     /// nothing to do. `checkingFirst` is false when the caller has just checked.
     private func startPlacementChecks(checkingFirst: Bool = true) {
-        guard options.showsLauncher, placementTask == nil else { return }
+        guard showsLauncher, placementTask == nil else { return }
         placementTask = Task { [weak self] in
             var checks = checkingFirst
             while !Task.isCancelled {
@@ -1200,6 +1204,18 @@ final class AnnotateController {
                 guard let delay = self?.placementDelay else { return }
                 try? await Task.sleep(for: .seconds(delay))
             }
+        }
+    }
+
+    /// Shows or hides the idle launcher pill while the app runs.
+    func setShowsLauncher(_ shows: Bool) {
+        guard showsLauncher != shows else { return }
+        showsLauncher = shows
+        if shows {
+            resumePlacementChecks()
+            scheduleLauncherReveal()
+        } else {
+            stopPlacementChecks()
         }
     }
 
