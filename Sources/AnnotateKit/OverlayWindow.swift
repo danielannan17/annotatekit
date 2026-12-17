@@ -21,12 +21,20 @@ final class OverlayInstaller {
     private var window: OverlayWindow?
     private var observer: NSObjectProtocol?
     private var disconnectObserver: NSObjectProtocol?
+    private var screenshotObserver: NSObjectProtocol?
     private var isInstalled = false
+
+    /// Starts annotate mode on `userDidTakeScreenshotNotification`, which iOS posts just after the
+    /// capture, so the frozen screen is the one in the screenshot.
+    var startsOnScreenshot = false {
+        didSet { observeScreenshots() }
+    }
 
     func install(options: AnnotateOptions, callerFile: String) {
         guard !isInstalled else { return }
         isInstalled = true
         controller.configure(options: options, callerFile: callerFile)
+        startsOnScreenshot = options.startsOnScreenshot
         observeActivation()
         // A window outlives a scene the system discards and replaces (seen on a device after a launch
         // while it was locked): the pill then lived on a dead scene and never showed. Re-attach.
@@ -38,6 +46,23 @@ final class OverlayInstaller {
         }
         // `install` often runs in App.init, before UIApplication has a scene; retry on the next turn
         Task { @MainActor in self.attachIfPossible() }
+    }
+
+    private func observeScreenshots() {
+        if !startsOnScreenshot, let screenshotObserver {
+            NotificationCenter.default.removeObserver(screenshotObserver)
+            self.screenshotObserver = nil
+        }
+        guard startsOnScreenshot, screenshotObserver == nil else { return }
+        screenshotObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.userDidTakeScreenshotNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.isInstalled, !self.controller.isActive else { return }
+                self.ensureAttached()
+                self.controller.start()
+            }
+        }
     }
 
     private func observeActivation() {

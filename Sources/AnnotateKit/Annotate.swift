@@ -42,6 +42,8 @@ public struct AnnotateOptions: Sendable {
     /// How much each Send's prompt carries. `.compact` saves tokens; `.detailed` adds every
     /// screen's visible text.
     public var promptDetail: PromptDetail
+    /// Enter annotate mode when the user takes a screenshot (never leaves it). Off by default.
+    public var startsOnScreenshot: Bool
 
     public init(
         showsLauncher: Bool = true,
@@ -53,7 +55,8 @@ public struct AnnotateOptions: Sendable {
         unclaimedAfter: Double = 10,
         includesHiResScreens: Bool = false,
         keepsSessions: Int = 30,
-        promptDetail: PromptDetail = .standard
+        promptDetail: PromptDetail = .standard,
+        startsOnScreenshot: Bool = false
     ) {
         self.showsLauncher = showsLauncher
         self.outputDirectory = outputDirectory
@@ -65,6 +68,7 @@ public struct AnnotateOptions: Sendable {
         self.includesHiResScreens = includesHiResScreens
         self.keepsSessions = keepsSessions
         self.promptDetail = promptDetail
+        self.startsOnScreenshot = startsOnScreenshot
     }
 }
 
@@ -106,6 +110,23 @@ public enum Annotate {
         set {
             #if DEBUG && canImport(UIKit)
             OverlayInstaller.shared.setShowsLauncher(newValue)
+            #endif
+        }
+    }
+
+    /// Enter annotate mode when the user takes a screenshot. Set it at any time after `install`; it
+    /// starts from `AnnotateOptions.startsOnScreenshot`. Always false in Release.
+    public static var startsOnScreenshot: Bool {
+        get {
+            #if DEBUG && canImport(UIKit)
+            OverlayInstaller.shared.startsOnScreenshot
+            #else
+            false
+            #endif
+        }
+        set {
+            #if DEBUG && canImport(UIKit)
+            OverlayInstaller.shared.startsOnScreenshot = newValue
             #endif
         }
     }
