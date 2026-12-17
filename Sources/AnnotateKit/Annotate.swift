@@ -42,7 +42,8 @@ public struct AnnotateOptions: Sendable {
     /// How much each Send's prompt carries. `.compact` saves tokens; `.detailed` adds every
     /// screen's visible text.
     public var promptDetail: PromptDetail
-    /// Enter annotate mode when the user takes a screenshot (never leaves it). Off by default.
+    /// Enter annotate mode when the user takes a screenshot (never leaves it). Off by default;
+    /// launching with `<launchEnvironmentKey>_ON_SCREENSHOT=1` (`ANNOTATE_ON_SCREENSHOT=1`) turns it on.
     public var startsOnScreenshot: Bool
 
     public init(

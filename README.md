@@ -182,6 +182,7 @@ The plugin's Stop hook keeps Claude from ending its turn while a send still show
 | Action | Gesture |
 |---|---|
 | Enter annotate mode | **Annotate** pill, `Annotate.start()`, or launch with `ANNOTATE=1` |
+| Enter annotate mode on every screenshot | `AnnotateOptions(startsOnScreenshot: true)`, `Annotate.startsOnScreenshot = true`, or launch with `ANNOTATE_ON_SCREENSHOT=1` |
 | Draw | Drag anywhere |
 | Select an element | Tap |
 | Pin an exact spot | Hold for half a second |
